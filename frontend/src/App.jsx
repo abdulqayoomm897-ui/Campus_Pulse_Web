@@ -6,6 +6,7 @@ import FilterBar from './components/FilterBar'
 import IssueCard from './components/IssueCard'
 import MapView from './components/MapView'
 import AuthModal from './components/AuthModal'
+import PasswordResetPage from './components/PasswordResetPage'
 import IssueForm from './components/IssueForm'
 import TrackReportPage from './components/TrackReportPage'
 import WelcomeGuide from './components/WelcomeGuide'
@@ -13,7 +14,7 @@ import AdminDashboard from './components/AdminDashboard'
 import { CAMPUS_AREAS, CAMPUS_IMAGES, CAMPUS_VIDEO_URL, CAMPUS_CENTER, statusById } from './lib/constants'
 
 export default function App() {
-  const { user, isAdmin, isDemo, signOut, loading: authLoading } = useAuth()
+  const { user, isAdmin, isDemo, signOut, passwordRecovery, loading: authLoading } = useAuth()
 
   const [issues, setIssues] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,6 +26,9 @@ export default function App() {
   const [page, setPage] = useState('home') // home | report | track | admin
   const [trackingId, setTrackingId] = useState('')
   const [authOpen, setAuthOpen] = useState(false)
+  const [passwordResetRequested, setPasswordResetRequested] = useState(
+    () => new URLSearchParams(window.location.search).get('password-reset') === 'true'
+  )
   const [afterAuthReport, setAfterAuthReport] = useState(false)
   const [tab, setTab] = useState('map') // mobile only: map | list
   const [selectedArea, setSelectedArea] = useState('All campus')
@@ -221,6 +225,27 @@ export default function App() {
   const canManage = () => isAdmin
 
   if (authLoading) return <div className="grid h-full place-items-center text-sm">Loading…</div>
+
+  if (passwordRecovery || passwordResetRequested) {
+    function leavePasswordReset() {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('password-reset')
+      url.hash = ''
+      window.history.replaceState({}, '', `${url.pathname}${url.search}`)
+      setPasswordResetRequested(false)
+    }
+
+    return (
+      <PasswordResetPage
+        recoveryReady={passwordRecovery}
+        onBack={leavePasswordReset}
+        onComplete={() => {
+          leavePasswordReset()
+          notify('Your password has been updated. You can now sign in with the new password.')
+        }}
+      />
+    )
+  }
 
   return (
     <div className="min-h-full bg-[#f5f7f3]">

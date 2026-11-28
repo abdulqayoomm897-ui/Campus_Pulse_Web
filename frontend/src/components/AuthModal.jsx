@@ -3,9 +3,10 @@ import { useAuth } from '../context/AuthContext'
 import { useDialogFocus } from './useDialogFocus'
 
 export default function AuthModal({ onClose, onDone }) {
-  const { signIn, signUp, signInWithGoogle, isDemo } = useAuth()
+  const { signIn, signUp, signInWithGoogle, requestPasswordReset, isDemo } = useAuth()
   const dialogRef = useDialogFocus(onClose)
   const [mode, setMode] = useState('signin')
+  const [loginAs, setLoginAs] = useState('student')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -17,11 +18,15 @@ export default function AuthModal({ onClose, onDone }) {
     e.preventDefault()
     setError(''); setInfo(''); setBusy(true)
     try {
-      if (mode === 'signup') {
-        const res = await signUp(form)
+      if (mode === 'forgot') {
+        await requestPasswordReset(form.email)
+        setInfo('If an account exists for this email, a password reset link is on its way. Check your inbox and spam folder.')
+        return
+      } else if (mode === 'signup') {
+        const res = await signUp({ ...form, expectedRole: 'student' })
         if (res.needsConfirmation) { setInfo('Account created. Check your email to confirm it, then sign in.'); setMode('signin'); return }
       } else {
-        await signIn(form)
+        await signIn({ ...form, expectedRole: loginAs })
       }
       onDone()
     } catch (err) {
@@ -34,9 +39,41 @@ export default function AuthModal({ onClose, onDone }) {
   return (
     <div className="fixed inset-0 z-[2000] flex items-end justify-center bg-navy-900/60 p-0 sm:items-center sm:p-4" onClick={onClose}>
       <form ref={dialogRef} onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm space-y-3 rounded-t-xl bg-white p-5 shadow-xl sm:rounded-xl" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabIndex="-1">
-        <h2 id="auth-title" className="font-display text-xl font-bold">{mode === 'signin' ? 'Sign in to report' : 'Create your account'}</h2>
-        <p className="text-sm text-slate-600">Browsing is open to everyone. You need an account to report and upvote.</p>
-        <p className="rounded-lg bg-blue-50 p-2 text-xs leading-5 text-blue-900">Your access is set by your account. Only approved campus administrators can see the issue-management dashboard; you do not need to choose a role here.</p>
+        {mode !== 'signup' && (
+          <fieldset>
+            <legend className="mb-2 text-sm font-semibold text-slate-800">Continue as</legend>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Choose sign-in type">
+              {[
+                ['student', 'Student'],
+                ['admin', 'Administrator']
+              ].map(([role, label]) => (
+                <button
+                  key={role}
+                  type="button"
+                  aria-pressed={loginAs === role}
+                  className={`btn !rounded-xl !py-2.5 ${loginAs === role ? '!border-[#385f49] !bg-[#edf4e5] !text-[#18362b] ring-2 ring-[#dfe8d4]' : '!border-slate-200 !bg-white !text-slate-600'}`}
+                  onClick={() => { setLoginAs(role); setMode('signin'); setError(''); setInfo('') }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <h2 id="auth-title" className="font-display text-xl font-bold">
+          {mode === 'signin' ? `Sign in as ${loginAs === 'admin' ? 'administrator' : 'student'}` : mode === 'signup' ? 'Create your student account' : 'Reset your password'}
+        </h2>
+        <p className="text-sm text-slate-600">
+          {mode === 'forgot'
+            ? 'Enter the email address for your account and we’ll send you a secure password reset link.'
+            : mode === 'signup'
+              ? 'Create a student account to report issues and support campus reports.'
+              : loginAs === 'admin'
+                ? 'Sign in with an administrator account approved by the campus team.'
+                : 'Browsing is open to everyone. Sign in or create a student account to report and upvote.'}
+        </p>
+        {mode === 'signin' && loginAs === 'admin' && <p className="rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">Choosing Administrator does not grant admin access. Your account must already have the administrator role approved by the project owner.</p>}
+        {mode === 'signin' && loginAs === 'student' && <p className="rounded-lg bg-blue-50 p-2 text-xs leading-5 text-blue-900">Your account role is checked securely when you sign in. Administrator access is assigned separately by the campus team.</p>}
 
         {mode === 'signup' && (
           <div>
@@ -48,26 +85,35 @@ export default function AuthModal({ onClose, onDone }) {
           <label className="mb-1 block text-sm font-medium" htmlFor="a-email">Email</label>
           <input id="a-email" type="email" className="field" required value={form.email} onChange={set('email')} autoComplete="email" />
         </div>
-        <div>
+        {mode !== 'forgot' && <div>
           <label className="mb-1 block text-sm font-medium" htmlFor="a-pass">Password</label>
           <input id="a-pass" type="password" className="field" required minLength={6} value={form.password} onChange={set('password')} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />
-        </div>
+        </div>}
 
         {error && <p role="alert" className="rounded bg-red-50 p-2 text-sm text-red-800">{error}</p>}
         {info && <p role="status" className="rounded bg-green-50 p-2 text-sm text-green-800">{info}</p>}
 
-        <button className="btn btn-dark w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}</button>
-        {!isDemo && (
+        <button className="btn btn-dark w-full" disabled={busy}>{busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}</button>
+        {!isDemo && mode === 'signin' && (
+          <button type="button" className="w-full text-center text-sm font-semibold text-[#385f49] underline underline-offset-2" onClick={() => { setMode('forgot'); setError(''); setInfo('') }}>
+            Forgot password?
+          </button>
+        )}
+        {!isDemo && mode === 'signin' && (
           <button type="button" className="btn btn-ghost w-full" onClick={() => signInWithGoogle().catch((e) => setError(e.message))}>
             Continue with Google
           </button>
         )}
-        <p className="text-center text-sm">
-          {mode === 'signin' ? 'New here?' : 'Already registered?'}{' '}
-          <button type="button" className="font-semibold underline" onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setError('') }}>
-            {mode === 'signin' ? 'Create an account' : 'Sign in'}
+        {mode === 'signin' && loginAs === 'student' && <p className="text-center text-sm">
+          New here?{' '}
+          <button type="button" className="font-semibold underline" onClick={() => { setMode('signup'); setError(''); setInfo('') }}>
+            Create a student account
           </button>
-        </p>
+        </p>}
+        {mode === 'signin' && loginAs === 'admin' && <p className="text-center text-xs text-slate-500">Need administrator access? Ask the Campus Pulse project owner to approve your account.</p>}
+        {mode !== 'signin' && <button type="button" className="w-full text-center text-sm font-semibold underline" onClick={() => { setMode('signin'); setError(''); setInfo('') }}>
+          Back to sign in
+        </button>}
         {isDemo && <p className="text-center text-xs text-slate-500">Demo mode: any email and password works, nothing leaves your browser.</p>}
       </form>
     </div>

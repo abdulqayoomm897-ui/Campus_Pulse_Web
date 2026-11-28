@@ -17,7 +17,7 @@ For hackathon speed, turn **off** "Confirm email" so new users can sign in immed
 (Authentication, Sign In / Providers, Email, disable *Confirm email*.)
 
 Optional Google login: Authentication, Providers, Google, add a Client ID and Secret from Google Cloud Console.
-Add your Vercel URL under **Authentication, URL Configuration** (Site URL + Redirect URLs).
+Add your local app URL and deployed Vercel URL under **Authentication, URL Configuration → Redirect URLs** (for example `http://localhost:5173/**` and `https://your-app.vercel.app/**`). Password-reset emails return to the same app URL, so this allowlist is required.
 
 ## 4. Connect the frontend (2 min)
 Project **Settings, API**: copy **Project URL** and the **anon public** key.
@@ -33,7 +33,7 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 Run `npm run dev`. The app uses Supabase when both values are configured; otherwise it runs in browser-local preview mode. Never put a service-role key in the frontend.
 
 ## 5. Test the full flow
-1. Sign up and confirm your email if the project requires it.
+1. Sign up and confirm your email if the project requires it. If you forget the password, choose **Forgot password?** on the sign-in form, request a reset email, and open the newest reset link on the same allowed app URL.
 2. Choose **Report a problem**, enter a title and description, choose a category and campus area, optionally add a JPG/PNG/WebP photo (up to 5 MB) or share your current location, and submit.
 3. Copy the generated `CUI-XXXXXXXXXXXXXXXX` tracking ID. Open **Track report** and look it up.
 4. Reports with a voluntarily shared precise location appear as map markers. Reports without coordinates remain visible in the report list and tracker; the app does not invent map coordinates.
@@ -42,7 +42,7 @@ Run `npm run dev`. The app uses Supabase when both values are configured; otherw
 ## 6. Add demo data and a demo account (for judges)
 1. Local preview sign-in accepts `demo@campus.test` / `demo1234`. Preview reports are saved only in that browser and are not shared with COMSATS.
 2. Run `database/seed.sql` in the SQL Editor to add 6 sample issues.
-3. Make yourself admin:
+3. Students choose **Student** at sign-in and may create a student account. Administrators choose **Administrator** and sign in with an existing account; choosing this option does not grant administrator access. The project owner must promote the account in Supabase:
 ```sql
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR_EMAIL');
