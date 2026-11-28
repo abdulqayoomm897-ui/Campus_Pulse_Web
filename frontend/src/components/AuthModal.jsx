@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useDialogFocus } from './useDialogFocus'
 
 export default function AuthModal({ onClose, onDone }) {
-  const { signIn, signUp, signInWithGoogle, requestPasswordReset, isDemo } = useAuth()
+  const { signIn, signUp, requestPasswordReset, isDemo } = useAuth()
   const dialogRef = useDialogFocus(onClose)
   const [mode, setMode] = useState('signin')
   const [loginAs, setLoginAs] = useState('student')
@@ -97,11 +97,6 @@ export default function AuthModal({ onClose, onDone }) {
         {!isDemo && mode === 'signin' && (
           <button type="button" className="w-full text-center text-sm font-semibold text-[#385f49] underline underline-offset-2" onClick={() => { setMode('forgot'); setError(''); setInfo('') }}>
             Forgot password?
-          </button>
-        )}
-        {!isDemo && mode === 'signin' && (
-          <button type="button" className="btn btn-ghost w-full" onClick={() => signInWithGoogle().catch((e) => setError(e.message))}>
-            Continue with Google
           </button>
         )}
         {mode === 'signin' && loginAs === 'student' && <p className="text-center text-sm">
