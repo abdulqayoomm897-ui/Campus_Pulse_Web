@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { min-height: 100%; scroll-behavior: smooth; }
+body { @apply bg-mist font-sans text-navy-900 antialiased; min-height: 100vh; }
+#root { min-height: 100vh; }
+
+:focus-visible { outline: 3px solid #F2B705; outline-offset: 2px; }
+
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-primary { @apply bg-signal text-navy-900 hover:bg-signal-dark; }
+.btn-dark { @apply bg-navy-900 text-white hover:bg-navy-700; }
+.btn-ghost { @apply border border-navy-100 bg-white text-navy-900 hover:bg-mist; }
+.field { @apply w-full rounded-md border border-navy-100 bg-white px-3 py-2 text-sm placeholder:text-slate-400; }
+
+::selection { background: #d8f36a; color: #142621; }
+
+.animate-rise { animation: rise-in .65s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.leaflet-container { z-index: 0; }
+.leaflet-control-zoom a { color: #18362b !important; }
+.leaflet-popup-content-wrapper { border-radius: 12px !important; }
+.leaflet-popup-content { margin: 12px 14px !important; }
+
+/* Map pins */
+.cir-pin {
+  width: 26px; height: 26px; background: var(--c);
+  border: 3px solid #fff; border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(14,34,56,.45);
+  transition: transform .15s ease;
+}
+.cir-pin.is-selected { transform: rotate(-45deg) scale(1.35); box-shadow: 0 0 0 4px rgba(242,183,5,.7), 0 2px 8px rgba(14,34,56,.5); }
+.cir-pin.is-resolved { opacity: .55; }
+.cir-pin.is-draft { animation: bounce .6s ease; }
+@keyframes bounce { 0% { margin-top: -18px } 60% { margin-top: 2px } 100% { margin-top: 0 } }
+.leaflet-container { font-family: 'Public Sans', system-ui, sans-serif; }
+.pick-cursor .leaflet-container { cursor: crosshair; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
