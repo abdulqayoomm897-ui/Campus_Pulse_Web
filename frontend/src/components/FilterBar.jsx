@@ -7,7 +7,7 @@ export default function FilterBar({ filters, onChange, shown, total }) {
       <input
         className="field"
         type="search"
-        placeholder="Search issues"
+        placeholder="Search issues · press /"
         aria-label="Search issues"
         value={filters.q}
         onChange={(e) => set({ q: e.target.value })}

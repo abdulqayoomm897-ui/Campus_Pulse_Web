@@ -17,10 +17,17 @@ Admin endpoints verify the caller's Supabase access token and check `profiles.ro
 ## Run locally
 ```bash
 cd backend
-cp .env.example .env     # fill in SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
+# Copy .env.example to .env and fill in SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY
 npm install
+npm test                 # unit and HTTP tests; does not need Supabase credentials
 npm run dev              # http://localhost:4000/api/health
 ```
+
+The browser app connects directly to Supabase for student reports; create `frontend/.env.local` from
+`frontend/.env.example` with the project URL and anon/publishable key. Run the database schema (new
+project) or campus-report migration (existing project) from the repository's `database/` folder.
+The optional admin API needs its own `backend/.env` with the service-role key. Keep both local env
+files private and never put a service-role key in the frontend.
 
 ## Deploy (free): Render
 New Web Service, root directory `backend`, build `npm install`, start `npm start`,

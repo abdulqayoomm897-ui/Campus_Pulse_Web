@@ -8,7 +8,10 @@ export default function Header({ counts, user, isAdmin, isDemo, onReport, onTrac
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 21s7-5.3 7-12a7 7 0 1 0-14 0c0 6.7 7 12 7 12Z" /><circle cx="12" cy="9" r="2.3" /><path d="M4.5 21h15" /></svg>
         </div>
         <div className="min-w-0 leading-tight">
-          <h1 className="truncate font-display text-base font-bold tracking-tight sm:text-lg">CUI Lahore · Campus Pulse</h1>
+          <h1 className="truncate font-display text-base font-bold tracking-tight sm:text-lg">
+            <span className="sm:hidden">Campus Pulse</span>
+            <span className="hidden sm:inline">CUI Lahore · Campus Pulse</span>
+          </h1>
           <p className="hidden truncate text-[11px] tracking-wide text-white/60 sm:block">A student-powered campus, made better together</p>
         </div>
 

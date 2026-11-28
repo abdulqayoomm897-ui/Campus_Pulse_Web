@@ -210,6 +210,20 @@ export function subscribeIssues(onChange) {
   return () => supabase.removeChannel(channel)
 }
 
+export function subscribeIssue(issueId, onChange) {
+  if (isDemo) return () => {}
+  const channel = supabase
+    .channel(`issue-tracking-${issueId}`)
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'issues',
+      filter: `id=eq.${issueId}`
+    }, onChange)
+    .subscribe()
+  return () => supabase.removeChannel(channel)
+}
+
 // ---------- Optional backend (admin CSV export) ----------
 export const API_URL = import.meta.env.VITE_API_URL || ''
 

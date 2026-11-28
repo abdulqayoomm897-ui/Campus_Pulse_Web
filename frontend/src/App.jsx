@@ -178,6 +178,37 @@ export default function App() {
     setPage('track')
   }
 
+  useEffect(() => {
+    function handleShortcut(event) {
+      if (authOpen || page !== 'home') return
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const target = event.target
+      if (target instanceof HTMLElement && (
+        target.isContentEditable ||
+        target.matches('input, textarea, select, button, a')
+      )) return
+
+      const key = event.key.toLowerCase()
+      if (key === 'r') {
+        event.preventDefault()
+        startReport()
+      } else if (key === 't') {
+        event.preventDefault()
+        openTracker()
+      } else if (key === '/') {
+        const search = document.querySelector('[aria-label="Search issues"]')
+        if (search instanceof HTMLInputElement) {
+          event.preventDefault()
+          if (!search.getClientRects().length) setTab('list')
+          requestAnimationFrame(() => search.focus())
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleShortcut)
+    return () => window.removeEventListener('keydown', handleShortcut)
+  }, [authOpen, page, tab, user])
+
   async function refreshAdminReports() {
     setLoading(true)
     if (await refresh()) notify('Campus reports refreshed.')

@@ -36,6 +36,11 @@ export default function WelcomeGuide({ onReport, onTrack, onExplore, onDismiss }
           <button type="button" className="btn !rounded-full !border-[#dfe6dc] !bg-white !px-5 !py-2.5 !text-[#385f49]" onClick={onTrack}>I have a tracking ID</button>
           <button type="button" className="btn !rounded-full !border-[#dfe6dc] !bg-white !px-5 !py-2.5 !text-[#385f49]" onClick={onExplore}>Explore the campus board</button>
         </div>
+        <p className="mt-4 text-xs text-slate-500">
+          Keyboard shortcuts: <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-slate-700">R</kbd> report
+          {' · '}<kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-slate-700">T</kbd> track
+          {' · '}<kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 font-mono text-slate-700">/</kbd> search
+        </p>
       </div>
     </section>
   )

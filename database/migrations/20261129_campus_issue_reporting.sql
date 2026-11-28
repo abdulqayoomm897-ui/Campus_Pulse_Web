@@ -160,4 +160,8 @@ create policy "photos upload own" on storage.objects for insert to authenticated
 create policy "photos delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'issue-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
+do $$ begin
+  alter publication supabase_realtime add table public.issues;
+exception when duplicate_object then null; end $$;
+
 commit;

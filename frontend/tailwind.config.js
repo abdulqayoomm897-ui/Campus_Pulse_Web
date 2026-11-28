@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: { 900: '#0E2238', 800: '#15304D', 700: '#1E4167', 100: '#DCE5EF' },
-        signal: { DEFAULT: '#F2B705', dark: '#C99700' },
-        mist: '#EDF1F5'
+        navy: { 900: '#10231f', 800: '#18362b', 700: '#294b3b', 100: '#dfe8d4' },
+        signal: { DEFAULT: '#d8f36a', dark: '#c4e65c' },
+        mist: '#f5f7f3'
       },
       fontFamily: {
         display: ['Archivo', 'system-ui', 'sans-serif'],

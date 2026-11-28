@@ -95,7 +95,7 @@ export default function AdminDashboard({ issues, loading, loadError, isDemo, onR
   }
 
   return (
-    <main className="min-h-[calc(100vh-68px)] bg-[#f3f6fa] px-4 py-8 sm:px-6 lg:py-10">
+    <main className="min-h-[calc(100vh-68px)] bg-[#f5f7f3] px-4 py-8 sm:px-6 lg:py-10">
       <div className="mx-auto max-w-7xl">
         <button type="button" className="mb-5 text-sm font-semibold text-[#42627e] underline underline-offset-4 hover:text-[#173f65]" onClick={onBack}>← Back to campus</button>
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -104,7 +104,7 @@ export default function AdminDashboard({ issues, loading, loadError, isDemo, onR
             <h1 className="mt-1 font-display text-3xl font-bold text-slate-900">Issue management</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Review student reports, check photo evidence, and share clear status updates with the campus community.</p>
           </div>
-          <button type="button" className="btn !rounded-xl !border-slate-300 !bg-white !px-4 !py-2.5" onClick={onRefresh}>Refresh reports</button>
+          <button type="button" className="btn !rounded-xl !border-slate-300 !bg-white !px-4 !py-2.5" onClick={onRefresh} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh reports'}</button>
         </div>
 
         {isDemo && <p role="status" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"><strong>Preview admin dashboard:</strong> updates are stored only in this browser. Configure Supabase and an administrator account to manage shared campus reports.</p>}

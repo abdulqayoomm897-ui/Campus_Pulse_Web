@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { findIssueByTrackingId } from '../lib/api'
+import { findIssueByTrackingId, subscribeIssue } from '../lib/api'
 import { catById, statusById, STATUSES } from '../lib/constants'
 
 const dateLabel = (value) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
@@ -14,6 +14,27 @@ export default function TrackReportPage({ initialTrackingId = '', onBack, isDemo
   useEffect(() => {
     if (initialTrackingId) lookup(undefined, initialTrackingId)
   }, [initialTrackingId])
+
+  useEffect(() => {
+    if (!issue?.id) return undefined
+    let active = true
+    const refresh = async () => {
+      try {
+        const latest = await findIssueByTrackingId(issue.tracking_id)
+        if (active) {
+          setIssue(latest)
+          setError('')
+        }
+      } catch (refreshError) {
+        if (active) setError(`Could not refresh this report: ${refreshError.message}`)
+      }
+    }
+    const unsubscribe = subscribeIssue(issue.id, refresh)
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [issue?.id, issue?.tracking_id])
 
   async function lookup(event, value = trackingId) {
     event?.preventDefault()
@@ -49,14 +70,14 @@ export default function TrackReportPage({ initialTrackingId = '', onBack, isDemo
     : [{ status: issue?.status || 'pending', response: issue?.admin_response, created_at: issue?.created_at }]
 
   return (
-    <main className="min-h-[calc(100vh-68px)] bg-[#f3f6fa] px-4 py-8 sm:px-6 lg:py-12">
+    <main className="min-h-[calc(100vh-68px)] bg-[#f5f7f3] px-4 py-8 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-4xl">
-        <button type="button" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#42627e] hover:text-[#173f65]" onClick={onBack}>
+        <button type="button" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#385f49] hover:text-[#18362b]" onClick={onBack}>
           <span aria-hidden="true">←</span> Back to campus
         </button>
 
-        <section className="rounded-2xl bg-gradient-to-r from-[#163c61] to-[#276c9c] px-5 py-6 text-white shadow-lg shadow-blue-900/10 sm:px-8 sm:py-8">
-          <span className="text-xs font-bold uppercase tracking-[.18em] text-blue-100">COMSATS Lahore · Report follow-up</span>
+        <section className="rounded-2xl bg-gradient-to-r from-[#10231f] to-[#294b3b] px-5 py-6 text-white shadow-lg shadow-[#18362b]/10 sm:px-8 sm:py-8">
+          <span className="text-xs font-bold uppercase tracking-[.18em] text-[#dfe8d4]">COMSATS Lahore · Report follow-up</span>
           <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">{issue ? 'Your report is on its way' : 'Track a campus report'}</h1>
           <p className="mt-2 text-sm leading-6 text-blue-50">{issue ? 'Keep this tracking ID to check for future status updates.' : 'Enter the tracking ID you received after submitting your report.'}</p>
         </section>
@@ -67,7 +88,7 @@ export default function TrackReportPage({ initialTrackingId = '', onBack, isDemo
           <label htmlFor="tracking-id" className="mb-2 block text-sm font-semibold text-slate-800">Report tracking ID</label>
           <div className="flex flex-col gap-3 sm:flex-row">
             <input id="tracking-id" className="field !rounded-xl !border-slate-300 !px-4 !py-3 font-mono uppercase tracking-wide" required maxLength={20} placeholder="CUI-XXXXXXXXXXXXXXXX" value={trackingId} onChange={(event) => setTrackingId(event.target.value.toUpperCase())} />
-            <button type="submit" className="btn !shrink-0 !rounded-xl !bg-[#1d5e8d] !px-6 !py-3 !text-white hover:!bg-[#174b73]" disabled={loading}>
+            <button type="submit" className="btn !shrink-0 !rounded-xl !bg-[#18362b] !px-6 !py-3 !text-white hover:!bg-[#294b3b]" disabled={loading}>
               {loading ? 'Looking up…' : 'Track report'}
             </button>
           </div>
@@ -83,7 +104,7 @@ export default function TrackReportPage({ initialTrackingId = '', onBack, isDemo
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-[#f8fafc] p-5 sm:px-7">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Tracking ID</p>
-                  <p className="mt-1 font-mono text-lg font-bold tracking-wide text-[#1d5e8d]" aria-label="Your report tracking ID">{issue.tracking_id}</p>
+                  <p className="mt-1 font-mono text-lg font-bold tracking-wide text-[#385f49]" aria-label="Your report tracking ID">{issue.tracking_id}</p>
                 </div>
                 <button type="button" onClick={copyTrackingId} className="btn !rounded-lg !border-slate-200 !bg-white !text-slate-700 hover:!bg-slate-50">{copied ? 'Copied' : 'Copy ID'}</button>
               </div>
@@ -106,7 +127,7 @@ export default function TrackReportPage({ initialTrackingId = '', onBack, isDemo
                 </div>
                 {issue.image_url && <img src={issue.image_url} alt={`Photo submitted with report: ${issue.title}`} className="max-h-64 w-full rounded-xl border border-slate-100 object-cover md:max-h-56" />}
               </div>
-              {issue.admin_response && <div className="border-t border-blue-100 bg-blue-50/70 px-5 py-4 sm:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#1d5e8d]">Campus team response</p><p className="mt-1 text-sm leading-6 text-slate-700">{issue.admin_response}</p></div>}
+              {issue.admin_response && <div className="border-t border-[#dfe8d4] bg-[#f7faf4] px-5 py-4 sm:px-7"><p className="text-xs font-bold uppercase tracking-wide text-[#385f49]">Campus team response</p><p className="mt-1 text-sm leading-6 text-slate-700">{issue.admin_response}</p></div>}
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="status-history-title">

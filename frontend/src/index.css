@@ -1,18 +1,21 @@
 @tailwind base;
 @tailwind components;
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply bg-signal text-navy-900 hover:bg-signal-dark; }
+  .btn-dark { @apply bg-navy-900 text-white hover:bg-navy-700; }
+  .btn-ghost { @apply border border-navy-100 bg-white text-navy-900 hover:bg-mist; }
+  .field { @apply w-full rounded-md border border-navy-100 bg-white px-3 py-2 text-sm placeholder:text-slate-400 transition-colors focus-visible:border-navy-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700/20; }
+}
+
 @tailwind utilities;
 
 html { min-height: 100%; scroll-behavior: smooth; }
 body { @apply bg-mist font-sans text-navy-900 antialiased; min-height: 100vh; }
 #root { min-height: 100vh; }
 
-:focus-visible { outline: 3px solid #F2B705; outline-offset: 2px; }
-
-.btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50; }
-.btn-primary { @apply bg-signal text-navy-900 hover:bg-signal-dark; }
-.btn-dark { @apply bg-navy-900 text-white hover:bg-navy-700; }
-.btn-ghost { @apply border border-navy-100 bg-white text-navy-900 hover:bg-mist; }
-.field { @apply w-full rounded-md border border-navy-100 bg-white px-3 py-2 text-sm placeholder:text-slate-400; }
+:focus-visible { outline: 3px solid #18362b; outline-offset: 2px; }
 
 ::selection { background: #d8f36a; color: #142621; }
 

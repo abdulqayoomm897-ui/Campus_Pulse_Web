@@ -3,7 +3,7 @@
 | File | Purpose |
 |---|---|
 | `schema.sql` | Fresh-install tables, triggers, Row Level Security, photo bucket, and realtime. |
-| `migrations/20261129_campus_issue_reporting.sql` | Upgrade an existing install for report tracking, priorities, nullable coordinates, and status history. |
+| `migrations/20261129_campus_issue_reporting.sql` | Upgrade an existing install for report tracking, priorities, nullable coordinates, status history, photo storage, and live issue updates. |
 | `seed.sql` | Optional map-demo issues. Run after the schema/migration and account setup. |
 
 ## Tables
@@ -20,7 +20,7 @@
 - Reports and uploaded photos are publicly readable for the campus map/tracker; avoid sharing private or sensitive personal information.
 
 ## Upgrade an existing database
-Run `migrations/20261129_campus_issue_reporting.sql` in the Supabase SQL Editor. It retains existing reports, normalizes legacy categories and statuses, assigns tracking IDs, and creates the status-history table and policies. Configure the frontend with the Supabase URL and anon/publishable key; never put the service-role key in the frontend.
+Run `migrations/20261129_campus_issue_reporting.sql` in the Supabase SQL Editor. It retains existing reports, normalizes legacy categories and statuses, assigns tracking IDs, and creates the status-history table, photo-storage bucket and policies, and realtime publication for live issue updates. Configure the frontend with the Supabase URL and anon/publishable key; never put the service-role key in the frontend.
 
 ## Make yourself an admin
 ```sql

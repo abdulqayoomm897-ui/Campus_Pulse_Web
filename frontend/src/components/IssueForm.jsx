@@ -109,14 +109,14 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
   }
 
   return (
-    <main className="min-h-[calc(100vh-68px)] bg-[#f3f6fa] px-4 py-8 sm:px-6 lg:py-12">
+    <main className="min-h-[calc(100vh-68px)] bg-[#f5f7f3] px-4 py-8 sm:px-6 lg:py-12">
       <div className="mx-auto max-w-5xl">
         <button type="button" className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-[#42627e] hover:text-[#173f65]" onClick={closeForm} disabled={busy}>
           <span aria-hidden="true">←</span> Back to campus
         </button>
 
-        <div className="mb-7 rounded-2xl bg-gradient-to-r from-[#163c61] to-[#276c9c] px-5 py-6 text-white shadow-lg shadow-blue-900/10 sm:px-8 sm:py-8">
-          <span className="text-xs font-bold uppercase tracking-[.18em] text-blue-100">COMSATS Lahore · Campus care</span>
+        <div className="mb-7 rounded-2xl bg-gradient-to-r from-[#10231f] to-[#294b3b] px-5 py-6 text-white shadow-lg shadow-[#18362b]/10 sm:px-8 sm:py-8">
+          <span className="text-xs font-bold uppercase tracking-[.18em] text-[#dfe8d4]">COMSATS Lahore · Campus care</span>
           <h1 className="mt-2 font-display text-2xl font-bold sm:text-3xl">Report a campus issue</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-blue-50">Tell us what needs attention. Your report will receive a tracking ID so you can follow its progress.</p>
         </div>
@@ -135,13 +135,13 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
 
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="f-title">Issue title <span className="text-red-600">*</span></label>
-              <input id="f-title" className="field !rounded-xl !border-slate-300 !px-4 !py-3 focus:!border-blue-500" required minLength={5} maxLength={120} value={form.title} onChange={(event) => updateField('title', event.target.value)} placeholder="e.g. Broken lights in the second-floor corridor" />
+              <input id="f-title" className="field !rounded-xl !border-slate-300 !px-4 !py-3 focus:!border-[#385f49]" required minLength={5} maxLength={120} value={form.title} onChange={(event) => updateField('title', event.target.value)} placeholder="e.g. Broken lights in the second-floor corridor" />
               <p className="mt-1 text-right text-xs text-slate-400">{form.title.length}/120</p>
             </div>
 
             <div>
               <label className="mb-1.5 block text-sm font-semibold text-slate-800" htmlFor="f-desc">What happened? <span className="text-red-600">*</span></label>
-              <textarea id="f-desc" className="field !min-h-32 !rounded-xl !border-slate-300 !px-4 !py-3 focus:!border-blue-500" required minLength={10} maxLength={2000} rows={5} value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="Describe what you noticed, where it affects people, and when it started. Please do not include private or sensitive information." />
+              <textarea id="f-desc" className="field !min-h-32 !rounded-xl !border-slate-300 !px-4 !py-3 focus:!border-[#385f49]" required minLength={10} maxLength={2000} rows={5} value={form.description} onChange={(event) => updateField('description', event.target.value)} placeholder="Describe what you noticed, where it affects people, and when it started. Please do not include private or sensitive information." />
               <p className="mt-1 text-xs text-slate-400">10–2,000 characters · Avoid including personal information.</p>
             </div>
 
@@ -149,7 +149,7 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
               <legend className="mb-2 text-sm font-semibold text-slate-800">Issue category <span className="text-red-600">*</span></legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {CATEGORIES.map((category) => (
-                  <label key={category.id} className={`flex min-h-[76px] cursor-pointer items-center gap-2 rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-sm ${form.category === category.id ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200 bg-white'}`}>
+                  <label key={category.id} className={`flex min-h-[76px] cursor-pointer items-center gap-2 rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:border-[#94ab8e] hover:shadow-sm focus-within:ring-2 focus-within:ring-[#18362b]/70 ${form.category === category.id ? 'border-[#385f49] bg-[#f0f5e9] ring-2 ring-[#dfe8d4]' : 'border-slate-200 bg-white'}`}>
                     <input className="sr-only" type="radio" name="category" value={category.id} checked={form.category === category.id} onChange={() => updateField('category', category.id)} required />
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-50 text-lg" aria-hidden="true">{category.icon}</span>
                     <span className="text-xs font-semibold leading-4 text-slate-700 sm:text-sm">{category.label}</span>
@@ -182,17 +182,17 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
               </div>
             </div>
 
-            <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+            <div className="rounded-xl border border-[#dfe8d4] bg-[#f7faf4] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-800">Add an optional map pin</p>
                   <p className="mt-1 max-w-xl text-xs leading-5 text-slate-600">You choose whether to share a precise location. Your campus area selection works without location permission.</p>
                 </div>
-                <button type="button" className="btn !shrink-0 !rounded-xl !border-blue-200 !bg-white !text-[#1f5f8e] hover:!bg-blue-50" onClick={useMyLocation} disabled={busy}>
+                <button type="button" className="btn !shrink-0 !rounded-xl !border-[#dfe8d4] !bg-white !text-[#385f49] hover:!bg-[#f0f5e9]" onClick={useMyLocation} disabled={busy}>
                   {pin ? 'Update my location' : 'Use my current location'}
                 </button>
               </div>
-              {locationNotice && <p className="mt-3 text-xs leading-5 text-[#315d7b]" role="status">{locationNotice}</p>}
+              {locationNotice && <p className="mt-3 text-xs leading-5 text-[#385f49]" role="status">{locationNotice}</p>}
               {pin && <p className="mt-2 text-xs font-medium text-green-700">A map pin is attached. <button type="button" className="underline" onClick={() => { setPin(null); setLocationNotice('Precise location removed. The selected campus area will remain.')}}>Remove precise location</button></p>}
             </div>
             <p className="text-xs leading-5 text-slate-500">Reports and attached photos can be visible on the campus issue board. Do not include faces, private documents, or sensitive personal information.</p>
@@ -243,7 +243,7 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {PRIORITIES.map((priority) => (
-                <label key={priority.id} className={`cursor-pointer rounded-xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-sm ${form.priority === priority.id ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-100' : 'border-slate-200'}`}>
+                <label key={priority.id} className={`cursor-pointer rounded-xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-sm focus-within:ring-2 focus-within:ring-[#18362b]/70 ${form.priority === priority.id ? 'border-[#385f49] bg-[#f0f5e9] ring-2 ring-[#dfe8d4]' : 'border-slate-200'}`}>
                   <input className="sr-only" type="radio" name="priority" value={priority.id} checked={form.priority === priority.id} onChange={() => updateField('priority', priority.id)} />
                   <span className="flex items-center gap-2 text-sm font-bold text-slate-800"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: priority.color }} />{priority.label}</span>
                   <span className="mt-2 block text-xs leading-5 text-slate-500">{priority.detail}</span>
@@ -256,7 +256,7 @@ export default function IssueForm({ onCancel, onSubmit, isDemo }) {
 
           <div className="flex flex-col-reverse gap-3 pb-6 sm:flex-row sm:justify-end">
             <button type="button" className="btn !rounded-xl !border-slate-300 !bg-white !px-6 !py-3" onClick={closeForm} disabled={busy}>Cancel</button>
-            <button type="submit" className="btn !rounded-xl !bg-[#1d5e8d] !px-7 !py-3 !text-white shadow-md shadow-blue-900/15 hover:!bg-[#174b73]" disabled={busy}>
+            <button type="submit" className="btn !rounded-xl !bg-[#18362b] !px-7 !py-3 !text-white shadow-md shadow-[#18362b]/15 hover:!bg-[#294b3b]" disabled={busy}>
               {busy ? <><span className="animate-spin">◌</span>{progress || 'Submitting report…'}</> : 'Submit report'}
             </button>
           </div>
