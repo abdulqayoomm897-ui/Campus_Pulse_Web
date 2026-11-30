@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAuth } from '../context/AuthContext'
+import { DEMO_CREDENTIALS, useAuth } from '../context/AuthContext'
 import { useDialogFocus } from './useDialogFocus'
 
 export default function AuthModal({ onClose, onDone }) {
@@ -7,7 +7,11 @@ export default function AuthModal({ onClose, onDone }) {
   const dialogRef = useDialogFocus(onClose)
   const [mode, setMode] = useState('signin')
   const [loginAs, setLoginAs] = useState('student')
-  const [form, setForm] = useState({ name: '', email: '', password: '' })
+  const [form, setForm] = useState(() => ({
+    name: '',
+    email: isDemo ? DEMO_CREDENTIALS.student.email : '',
+    password: isDemo ? DEMO_CREDENTIALS.student.password : ''
+  }))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
@@ -52,7 +56,16 @@ export default function AuthModal({ onClose, onDone }) {
                   type="button"
                   aria-pressed={loginAs === role}
                   className={`btn !rounded-xl !py-2.5 ${loginAs === role ? '!border-[#385f49] !bg-[#edf4e5] !text-[#18362b] ring-2 ring-[#dfe8d4]' : '!border-slate-200 !bg-white !text-slate-600'}`}
-                  onClick={() => { setLoginAs(role); setMode('signin'); setError(''); setInfo('') }}
+                  onClick={() => {
+                    setLoginAs(role)
+                    setMode('signin')
+                    if (isDemo) setForm((current) => ({
+                      ...current,
+                      ...DEMO_CREDENTIALS[role]
+                    }))
+                    setError('')
+                    setInfo('')
+                  }}
                 >
                   {label}
                 </button>
@@ -72,8 +85,17 @@ export default function AuthModal({ onClose, onDone }) {
                 ? 'Sign in with an administrator account approved by the campus team.'
                 : 'Browsing is open to everyone. Sign in or create a student account to report and upvote.'}
         </p>
-        {mode === 'signin' && loginAs === 'admin' && <p className="rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">Choosing Administrator does not grant admin access. Your account must already have the administrator role approved by the project owner.</p>}
-        {mode === 'signin' && loginAs === 'student' && <p className="rounded-lg bg-blue-50 p-2 text-xs leading-5 text-blue-900">Your account role is checked securely when you sign in. Administrator access is assigned separately by the campus team.</p>}
+        {isDemo && mode === 'signin' && (
+          <p className="rounded-lg bg-emerald-50 p-2 text-xs leading-5 text-emerald-900">
+            Demo {loginAs === 'admin' ? 'administrator' : 'student'} credentials:{' '}
+            <span className="font-mono">{DEMO_CREDENTIALS[loginAs].email}</span>
+            {' / '}
+            <span className="font-mono">{DEMO_CREDENTIALS[loginAs].password}</span>
+            . Demo data stays in this browser and is not connected to Supabase.
+          </p>
+        )}
+        {!isDemo && mode === 'signin' && loginAs === 'admin' && <p className="rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900">Choosing Administrator does not grant admin access. Your account must already have the administrator role approved by the project owner.</p>}
+        {!isDemo && mode === 'signin' && loginAs === 'student' && <p className="rounded-lg bg-blue-50 p-2 text-xs leading-5 text-blue-900">Your account role is checked securely when you sign in. Administrator access is assigned separately by the campus team.</p>}
 
         {mode === 'signup' && (
           <div>
@@ -109,7 +131,7 @@ export default function AuthModal({ onClose, onDone }) {
         {mode !== 'signin' && <button type="button" className="w-full text-center text-sm font-semibold underline" onClick={() => { setMode('signin'); setError(''); setInfo('') }}>
           Back to sign in
         </button>}
-        {isDemo && <p className="text-center text-xs text-slate-500">Demo mode: any email and password works, nothing leaves your browser.</p>}
+        {isDemo && <p className="text-center text-xs text-slate-500">Local preview only: student sign-in accepts any email and password; administrator sign-in requires the demo credentials above. Neither account can access live Supabase data.</p>}
       </form>
     </div>
   )

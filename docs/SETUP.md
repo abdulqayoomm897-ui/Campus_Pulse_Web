@@ -40,13 +40,17 @@ Run `npm run dev`. The app uses Supabase when both values are configured; otherw
 5. To verify status updates, promote an administrator account using the SQL below, then change the status or response from the issue card.
 
 ## 6. Add demo data and a demo account (for judges)
-1. Local preview sign-in accepts `demo@campus.test` / `demo1234`. Preview reports are saved only in that browser and are not shared with COMSATS.
+1. In local preview mode (no Supabase environment variables), choose **Student** or **Administrator** in the sign-in form:
+   - Student: `demo@campus.test` / `demo1234`
+   - Administrator: `admin@campus.test` / `admin1234`
+   Preview reports and admin actions are saved only in that browser and are not shared with COMSATS. These demo credentials do not work on a Vercel deployment connected to Supabase.
 2. Run `database/seed.sql` in the SQL Editor to add 6 sample issues.
-3. Students choose **Student** at sign-in and may create a student account. Administrators choose **Administrator** and sign in with an existing account; choosing this option does not grant administrator access. The project owner must promote the account in Supabase:
+3. For judge accounts on the live Supabase-backed deployment, create two accounts in Supabase Authentication (or via the app's sign-up flow), choose **Student** for the student account, and choose **Administrator** for the administrator account after promoting its profile. Do not use the local demo passwords for these real accounts. Choosing Administrator in the app does not grant admin access; the project owner must promote the account in Supabase:
 ```sql
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'YOUR_EMAIL');
 ```
+4. Share the real test-account credentials with judges through a private channel, and use non-sensitive test data. Never place production Supabase account passwords in the repository or frontend code.
 
 ## 7. Backend (optional, enables CSV export and admin API)
 ```bash

@@ -5,6 +5,10 @@ const AuthContext = createContext(null)
 export const useAuth = () => useContext(AuthContext)
 
 const DEMO_KEY = 'cir_demo_user'
+export const DEMO_CREDENTIALS = {
+  student: { email: 'demo@campus.test', password: 'demo1234' },
+  admin: { email: 'admin@campus.test', password: 'admin1234' }
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -14,7 +18,14 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (isDemo) {
-      try { setUser(JSON.parse(localStorage.getItem(DEMO_KEY))) } catch { setUser(null) }
+      try {
+        const demoUser = JSON.parse(localStorage.getItem(DEMO_KEY))
+        setUser(demoUser)
+        setRole(demoUser?.user_metadata?.role === 'admin' ? 'admin' : 'student')
+      } catch {
+        setUser(null)
+        setRole('student')
+      }
       setLoading(false)
       return
     }
@@ -27,7 +38,11 @@ export function AuthProvider({ children }) {
   }, [])
 
   useEffect(() => {
-    if (isDemo || !user) { setRole('student'); return }
+    if (isDemo) {
+      setRole(user?.user_metadata?.role === 'admin' ? 'admin' : 'student')
+      return
+    }
+    if (!user) { setRole('student'); return }
     supabase.from('profiles').select('role').eq('id', user.id).single()
       .then(({ data }) => setRole(data?.role || 'student'))
   }, [user])
@@ -35,11 +50,22 @@ export function AuthProvider({ children }) {
   const signIn = useCallback(async ({ email, password, name, expectedRole = 'student' }) => {
     email = email.trim().toLowerCase()
     if (isDemo) {
-      if (expectedRole === 'admin') {
-        throw new Error('Administrator sign-in is unavailable in preview mode. Connect Supabase and use an account approved by the campus administrator.')
+      if (expectedRole === 'admin' && (
+        email !== DEMO_CREDENTIALS.admin.email || password !== DEMO_CREDENTIALS.admin.password
+      )) {
+        throw new Error('Use the demo administrator email and password shown above, or connect Supabase and sign in with an approved administrator account.')
       }
-      const u = { id: `demo-${email}`, email, user_metadata: { full_name: name || email.split('@')[0] } }
-      localStorage.setItem(DEMO_KEY, JSON.stringify(u)); setUser(u)
+      const u = {
+        id: `demo-${email}`,
+        email,
+        user_metadata: {
+          full_name: name || email.split('@')[0],
+          role: expectedRole
+        }
+      }
+      localStorage.setItem(DEMO_KEY, JSON.stringify(u))
+      setUser(u)
+      setRole(expectedRole)
       return {}
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })

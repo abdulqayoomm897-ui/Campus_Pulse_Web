@@ -2,7 +2,7 @@
 
 > **Hackathon:** GDG on Campus COMSATS Lahore, *Problem to Product 2026*  
 > **Theme:** 01, Smart Society & Civic Innovation  
-> **Live demo:** Not deployed yet &nbsp;|&nbsp; **Local demo mode:** `demo@campus.test` / `demo1234` (demo mode accepts any email and password)
+> **Live demo:** Not deployed yet &nbsp;|&nbsp; **Local demo accounts:** student `demo@campus.test` / `demo1234`; administrator `admin@campus.test` / `admin1234`
 
 A live, map-based civic reporting tool where students and residents report campus or neighborhood problems
 (electricity, water, cleanliness, classroom equipment, security, Wi-Fi), see what others already reported,
@@ -66,6 +66,7 @@ cd frontend
 npm install
 npm run dev          # http://localhost:5173 (demo mode until you add .env)
 ```
+In local demo mode, choose **Student** or **Administrator** in the sign-in dialog; it shows and prefills that role's credentials. Demo reports and administrator actions are stored only in that browser. These credentials do not authenticate against a deployed Supabase project. For judge accounts on the live site, create separate student and administrator users in Supabase and assign `role = 'admin'` to the administrator profile as described in [docs/SETUP.md](docs/SETUP.md).
 To connect the real database, create `frontend/.env.local` from `frontend/.env.example`, set
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the project URL and publishable/anon key, then
 restart Vite. For an existing Supabase database, run
